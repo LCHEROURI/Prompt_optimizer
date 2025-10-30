@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt 4D Optimizer - Lyra</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000;
+            color: #E4E4E7;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #A1A1AA;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .left-column, .right-column {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .panel {
+            background-color: #0A0A0A;
+            border: 1px solid #1F1F1F;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 120px;
+            background-color: #2A2A2A;
+            border: 2px solid #404040;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 14px;
+            color: #E4E4E7;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-textarea:focus {
+            outline: none;
+            border-color: #00A9FF;
+            box-shadow: 0 0 0 2px rgba(0, 169, 255, 0.25);
+        }
+
+        .file-upload-area {
+            border: 2px dashed #333;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            background-color: #1A1A1A;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: #00A9FF;
+            background-color: rgba(0, 169, 255, 0.1);
+        }
+
+        .optimize-btn {
+            width: 100%;
+            height: 50px;
+            background-color: #00A9FF;
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .optimize-btn:hover:not(:disabled) {
+            background-color: #33BBFF;
+        }
+
+        .optimize-btn:disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .output-area {
+            background-color: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 200px;
+            margin-top: 15px;
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #00A9FF;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #333;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            color: #A1A1AA;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: #00A9FF;
+            border-bottom-color: #00A9FF;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .copy-btn {
+            background-color: #333;
+            border: 1px solid #555;
+            color: #E4E4E7;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+        }
+
+        .copy-btn:hover {
+            background-color: #00A9FF;
+            color: #000;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #00A9FF;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .char-count {
+            font-size: 14px;
+            color: #A1A1AA;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .step {
+            background-color: #1A1A1A;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .step-content {
+            font-size: 14px;
+            color: #A1A1AA;
+        }
+
+        .step.active {
+            border-color: #00A9FF;
+            background-color: rgba(0, 169, 255, 0.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: #fff;
+        }
+
+        .tips-panel {
+            background-color: #0A0A0A;
+            border: 1px solid #1F1F1F;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .tips-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .tips-list {
+            list-style: none;
+        }
+
+        .tips-list li {
+            font-size: 14px;
+            color: #A1A1AA;
+            margin-bottom: 8px;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .tips-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #00A9FF;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Prompt 4D Optimizer</h1>
+            <p class="subtitle">Transform any input into precision-crafted prompts • Powered by Lyra</p>
+        </header>
+
+        <div class="main-content">
+            <div class="left-column">
+                <div class="panel">
+                    <label class="input-label">Your Raw Input</label>
+                    
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <input type="file" id="fileInput" multiple accept=".txt,.pdf,.doc,.docx,.md,.rtf,.jpg,.jpeg,.png,.gif,.bmp" style="display: none;">
+                        <div>📁 Drop files here or click to browse</div>
+                        <small>Supports: TXT, PDF, DOC, DOCX, MD, RTF, Images</small>
+                    </div>
+                    
+                    <textarea 
+                        id="rawInput" 
+                        class="input-textarea"
+                        placeholder="Paste your raw prompt here... Be as brief or detailed as you'd like - Lyra will optimize it."
+                        rows="6"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> characters | 
+                        <button type="button" id="clearInput" class="clear-btn">Clear All</button>
+                    </div>
+                    <button id="optimizeBtn" class="optimize-btn" disabled>
+                        🚀 Optimize Prompt
+                    </button>
+                </div>
+
+                <div class="panel">
+                    <h2 class="panel-title">4-D Optimization Process</h2>
+                    <div class="process-steps" id="processSteps">
+                        <div class="step" id="step-deconstruct">
+                            <div class="step-title">🔍 Deconstruct</div>
+                            <div class="step-content" id="content-deconstruct">
+                                <p>Breaking down your input into components</p>
+                            </div>
+                        </div>
+                        <div class="step" id="step-diagnose">
+                            <div class="step-title">🩺 Diagnose</div>
+                            <div class="step-content" id="content-diagnose">
+                                <p>Analyzing clarity and completeness</p>
+                            </div>
+                        </div>
+                        <div class="step" id="step-develop">
+                            <div class="step-title">🛠️ Develop</div>
+                            <div class="step-content" id="content-develop">
+                                <p>Creating optimization strategy</p>
+                            </div>
+                        </div>
+                        <div class="step" id="step-deliver">
+                            <div class="step-title">📤 Deliver</div>
+                            <div class="step-content" id="content-deliver">
+                                <p>Generating optimized prompt</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="panel">
+                    <div class="score-display">
+                        <div class="score-number" id="scoreValue">0</div>
+                        <div>/100 Quality Score</div>
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab active" data-tab="optimized">Optimized</button>
+                        <button class="tab" data-tab="original">Original</button>
+                        <button class="tab" data-tab="analysis">Analysis</button>
+                    </div>
+                    
+                    <div class="tab-pane active" id="optimizedTab">
+                        <button id="copyBtn" class="copy-btn">📋 Copy</button>
+                        <div class="output-area">
+                            <textarea id="optimizedOutput" style="width: 100%; height: 200px; background: transparent; border: none; color: #E4E4E7; resize: vertical;" readonly placeholder="Your optimized prompt will appear here..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane" id="originalTab">
+                        <div class="output-area" id="originalDisplay">
+                            Your original input will appear here after optimization
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane" id="analysisTab">
+                        <div class="output-area" id="analysisDisplay">
+                            Analysis details will appear here after optimization
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tips-panel">
+                    <h4 class="tips-title">💡 Prompt Engineering Tips</h4>
+                    <ul class="tips-list">
+                        <li>Be specific about your desired output format</li>
+                        <li>Provide context and constraints</li>
+                        <li>Use role-playing when helpful</li>
+                        <li>Break complex tasks into steps</li>
+                        <li>Include examples when possible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div style="font-size: 48px; margin-bottom: 20px;">🚀</div>
+            <h3>Optimizing with Lyra...</h3>
+            <p>Applying 4-D methodology to transform your input</p>
+        </div>
+    </div>
+
+    <script>
+        // Simple Prompt Optimizer
+        class PromptOptimizer {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.updateCharCount();
+            }
+
+            bindEvents() {
+                const rawInput = document.getElementById('rawInput');
+                const optimizeBtn = document.getElementById('optimizeBtn');
+                const copyBtn = document.getElementById('copyBtn');
+                const clearInput = document.getElementById('clearInput');
+                const fileInput = document.getElementById('fileInput');
+                const fileUploadArea = document.getElementById('fileUploadArea');
+
+                rawInput.addEventListener('input', () => {
+                    this.updateCharCount();
+                    optimizeBtn.disabled = rawInput.value.trim().length === 0;
+                });
+
+                optimizeBtn.addEventListener('click', async () => {
+                    try {
+                        console.log('Optimize button clicked');
+                        await this.optimizePrompt();
+                    } catch (error) {
+                        console.error('Error during optimization:', error);
+                        alert('An error occurred during optimization. Please try again.');
+                    }
+                });
+
+                copyBtn.addEventListener('click', () => this.copyToClipboard());
+                clearInput.addEventListener('click', () => this.clearAllInput());
+
+                // File upload events
+                fileInput.addEventListener('change', (e) => this.handleFileUpload(e.target.files));
+                fileUploadArea.addEventListener('click', () => fileInput.click());
+            }
+
+            updateCharCount() {
+                const charCount = document.getElementById('rawInput').value.length;
+                document.getElementById('charCount').textContent = charCount;
+            }
+
+            clearAllInput() {
+                const rawInput = document.getElementById('rawInput');
+                const optimizeBtn = document.getElementById('optimizeBtn');
+                
+                rawInput.value = '';
+                this.updateCharCount();
+                optimizeBtn.disabled = true;
+                
+                // Clear outputs
+                document.getElementById('optimizedOutput').value = '';
+                document.getElementById('originalDisplay').textContent = '';
+                document.getElementById('analysisDisplay').textContent = '';
+            }
+
+            async handleFileUpload(files) {
+                const fileList = Array.from(files);
+                const rawInput = document.getElementById('rawInput');
+                
+                for (const file of fileList) {
+                    try {
+                        const content = await this.extractTextFromFile(file);
+                        const currentContent = rawInput.value.trim();
+                        if (currentContent.length > 0) {
+                            rawInput.value = currentContent + '\n\n--- File: ' + file.name + ' ---\n' + content;
+                        } else {
+                            rawInput.value = content;
+                        }
+                    } catch (error) {
+                        console.error('Error loading file:', error);
+                    }
+                }
+                
+                this.updateCharCount();
+                document.getElementById('optimizeBtn').disabled = rawInput.value.trim().length === 0;
+            }
+
+            async extractTextFromFile(file) {
+                const fileName = file.name.toLowerCase();
+                
+                if (file.type === 'text/plain' || fileName.endsWith('.txt') || fileName.endsWith('.md')) {
+                    return await this.readTextFile(file);
+                } else {
+                    return `[File Content] ${file.name}\n\nNote: ${file.type} files require manual text extraction for optimization.\n\nPlease copy the text content and paste it into the input area above.\n\nFile: ${file.name}\nSize: ${(file.size / 1024).toFixed(1)} KB`;
+                }
+            }
+
+            async readTextFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsText(file);
+                });
+            }
+
+            async optimizePrompt() {
+                const rawInput = document.getElementById('rawInput').value.trim();
+                if (!rawInput) return;
+
+                this.showLoading();
+                await this.delay(1500);
+
+                try {
+                    const analysis = this.analyzeInput(rawInput);
+                    const optimizedPrompt = this.generateOptimizedPrompt(analysis);
+                    const score = this.calculateScore(analysis);
+
+                    this.displayResults(rawInput, optimizedPrompt, analysis, score);
+                    this.updateScore(score);
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            analyzeInput(input) {
+                const intent = this.extractIntent(input);
+                const entities = this.extractEntities(input);
+                const context = this.extractContext(input);
+                const requirements = this.extractRequirements(input);
+
+                return {
+                    original: input,
+                    intent,
+                    entities,
+                    context,
+                    requirements
+                };
+            }
+
+            extractIntent(input) {
+                const patterns = {
+                    creative: /(creative|story|write|poem|art|design|imagine|create)/i,
+                    technical: /(code|program|debug|technical|algorithm|function|implement)/i,
+                    educational: /(explain|teach|learn|education|tutorial|guide|understand)/i,
+                    analytical: /(analyze|research|data|metrics|compare|evaluate)/i,
+                    problem_solving: /(solve|fix|resolve|troubleshoot|optimize|improve)/i
+                };
+
+                for (const [type, pattern] of Object.entries(patterns)) {
+                    if (pattern.test(input)) {
+                        return {
+                            type,
+                            description: this.getIntentDescription(type),
+                            confidence: 0.8
+                        };
+                    }
+                }
+
+                return {
+                    type: 'general',
+                    description: 'General task requiring AI assistance',
+                    confidence: 0.6
+                };
+            }
+
+            extractEntities(input) {
+                const words = input.toLowerCase().split(/\s+/);
+                return {
+                    concepts: words.filter(word => word.length > 3).slice(0, 5),
+                    actions: words.filter(word => ['create', 'build', 'make', 'write', 'analyze', 'solve'].includes(word))
+                };
+            }
+
+            extractContext(input) {
+                const domains = {
+                    business: /(business|company|corporate|revenue|marketing|sales)/i,
+                    technology: /(tech|software|hardware|computer|digital|code|programming)/i,
+                    education: /(school|university|student|teacher|course|learning)/i
+                };
+
+                for (const [domain, pattern] of Object.entries(domains)) {
+                    if (pattern.test(input)) {
+                        return { domain };
+                    }
+                }
+
+                return { domain: 'general' };
+            }
+
+            extractRequirements(input) {
+                return {
+                    output_format: /markdown|md/i.test(input) ? 'markdown' : 
+                                   /list|bullet/i.test(input) ? 'list' : 'text',
+                    tone: /professional|business/i.test(input) ? 'professional' : 
+                          /casual|friendly/i.test(input) ? 'casual' : 'neutral',
+                    length: /brief|short/i.test(input) ? 'short' : 
+                            /detailed|comprehensive/i.test(input) ? 'long' : 'medium'
+                };
+            }
+
+            generateOptimizedPrompt(analysis) {
+                let prompt = `You are an expert assistant specializing in ${analysis.intent.type} tasks.\n\n`;
+                
+                if (analysis.context.domain !== 'general') {
+                    prompt += `**Context:** This request is in the ${analysis.context.domain} domain.\n\n`;
+                }
+                
+                prompt += `**Task:** ${analysis.intent.description}`;
+                
+                if (analysis.entities.concepts.length > 0) {
+                    prompt += ` Focus on: ${analysis.entities.concepts.join(', ')}.`;
+                }
+                
+                prompt += `\n\n**Requirements:**\n`;
+                prompt += `- Output format: ${analysis.requirements.output_format}\n`;
+                prompt += `- Tone: ${analysis.requirements.tone}\n`;
+                prompt += `- Length: ${analysis.requirements.length === 'short' ? 'concise' : analysis.requirements.length === 'long' ? 'comprehensive' : 'moderate'} detail\n\n`;
+                
+                prompt += `**Final Instruction:** Please provide a clear, well-structured response that thoroughly addresses the request.`;
+                
+                return prompt;
+            }
+
+            calculateScore(analysis) {
+                let score = 60;
+                
+                if (analysis.intent.confidence > 0.7) score += 20;
+                if (analysis.entities.concepts.length > 0) score += 10;
+                if (analysis.context.domain !== 'general') score += 10;
+                
+                return Math.min(100, score);
+            }
+
+            displayResults(original, optimized, analysis, score) {
+                document.getElementById('originalDisplay').textContent = original;
+                document.getElementById('optimizedOutput').value = optimized;
+                
+                document.getElementById('analysisDisplay').innerHTML = `
+                    <h4>Intent Analysis</h4>
+                    <p><strong>Type:</strong> ${analysis.intent.type} (${Math.round(analysis.intent.confidence * 100)}% confidence)</p>
+                    <p><strong>Description:</strong> ${analysis.intent.description}</p>
+                    
+                    <h4>Key Elements</h4>
+                    <p><strong>Domain:</strong> ${analysis.context.domain}</p>
+                    <p><strong>Format:</strong> ${analysis.requirements.output_format}</p>
+                    <p><strong>Tone:</strong> ${analysis.requirements.tone}</p>
+                    
+                    ${analysis.entities.concepts.length > 0 ? 
+                        `<p><strong>Key Concepts:</strong> ${analysis.entities.concepts.join(', ')}</p>` : ''}
+                `;
+            }
+
+            updateScore(score) {
+                const scoreElement = document.getElementById('scoreValue');
+                let currentScore = 0;
+                const increment = score / 30;
+                const timer = setInterval(() => {
+                    currentScore += increment;
+                    if (currentScore >= score) {
+                        currentScore = score;
+                        clearInterval(timer);
+                    }
+                    scoreElement.textContent = Math.round(currentScore);
+                }, 30);
+            }
+
+            async copyToClipboard() {
+                const optimizedText = document.getElementById('optimizedOutput').value;
+                try {
+                    await navigator.clipboard.writeText(optimizedText);
+                    const copyBtn = document.getElementById('copyBtn');
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '✅ Copied!';
+                    copyBtn.style.backgroundColor = '#22C55E';
+                    
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                        copyBtn.style.backgroundColor = '';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                }
+            }
+
+            showLoading() {
+                document.getElementById('loadingOverlay').classList.add('show');
+            }
+
+            hideLoading() {
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            getIntentDescription(type) {
+                const descriptions = {
+                    creative: 'Creative content creation requiring imagination and artistic expression',
+                    technical: 'Technical implementation, programming, or system-related tasks',
+                    educational: 'Teaching, learning, or educational content development',
+                    analytical: 'Data analysis, research, or evaluation tasks',
+                    problem_solving: 'Strategic problem-solving and solution development',
+                    general: 'General task requiring AI assistance'
+                };
+                return descriptions[type] || descriptions.general;
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new PromptOptimizer();
+            
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tabName = e.target.dataset.tab;
+                    
+                    // Update tabs
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    e.target.classList.add('active');
+                    
+                    // Update content
+                    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+                    document.getElementById(tabName + 'Tab').classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
